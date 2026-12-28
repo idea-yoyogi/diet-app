@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <!-- 外部サイトとの通信を禁止し、記録が端末の外へ送られないようにする -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ダイエット管理">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#f2faf7">
+<meta name="theme-color" content="#064a52">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>ダイエット管理</title>
 <style>
+/* 題字用フォント「M PLUS 1p」Light (The M+ FONTS Project Authors, SIL Open Font License 1.1 https://openfontlicense.org)。使う文字だけを収録 */
+@font-face { font-family: "Title"; font-weight: 300; src: url(data:font/woff2;base64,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) format("woff2"); }
 /* 画面ごとのテーマ：健康=リング、筋トレ=オーロラ、食事=夕暮れの空 */
 :root {
   color-scheme: light;
@@ -24,15 +26,15 @@
   --shadow: 0 1px 2px rgba(20,40,32,.05), 0 10px 28px rgba(20,40,32,.08);
 }
 body, body[data-theme="health"] {
-  --page: #f2faf7; --hero: #f2faf7; --on-hero: #16302a;
+  --page: #f2faf7; --hero: #064a52; --on-hero: #ffffff; --t1: #c9ff9a; --t2: #4ff0c8; --t3: #6cc0ff;
   --accent: #08795a; --on-accent: #ffffff; --accent-ink: #08694f; --series: #0c8c68; --wash: #dcf3ea;
 }
 body[data-theme="training"] {
-  --page: #f8f3f7; --hero: #0d1226; --on-hero: #ffffff;
+  --page: #f8f3f7; --hero: #0d1226; --on-hero: #ffffff; --t1: #ffe88a; --t2: #ffb27d; --t3: #ffb0cc;
   --accent: #c2264a; --on-accent: #ffffff; --accent-ink: #a81c3f; --series: #d93a5c; --wash: #fde4ea;
 }
 body[data-theme="meal"] {
-  --page: #f8f4fb; --hero: #231d52; --on-hero: #ffffff;
+  --page: #f8f4fb; --hero: #231d52; --on-hero: #ffffff; --t1: #fff3b8; --t2: #ffc95e; --t3: #ff8f7a;
   --accent: #63358a; --on-accent: #ffffff; --accent-ink: #5b3085; --series: #8350b8; --wash: #f0e6f8;
 }
 @media (prefers-color-scheme: dark) {
@@ -41,7 +43,7 @@ body[data-theme="meal"] {
     --surface: #1a1f1d; --field: #252b29; --ink: #eef3f1; --ink2: #a3aeaa;
     --grid: #2f3634; --axis: #4a5350; --danger: #ff9b92; --shadow: none;
   }
-  body, body[data-theme="health"] { --page: #0e1211; --hero: #0e1211; --on-hero: #eef3f1; --accent-ink: #62d6ae; --series: #2bb68a; --wash: #12392e; }
+  body, body[data-theme="health"] { --page: #0e1211; --accent-ink: #62d6ae; --series: #2bb68a; --wash: #12392e; }
   body[data-theme="training"] { --page: #110f14; --accent-ink: #ff91a8; --series: #f0607f; --wash: #451c2a; }
   body[data-theme="meal"] { --page: #100f16; --accent: #7a48ad; --accent-ink: #cdb0f2; --series: #a67fe0; --wash: #33244a; }
 }
@@ -61,12 +63,13 @@ header {
   position: relative; isolation: isolate; overflow: hidden; background: var(--hero); color: var(--on-hero);
   padding: calc(10px + env(safe-area-inset-top)) 0 50px;
 }
-.sky, .aurora { position: absolute; inset: 0; z-index: -1; }
+.sky, .aurora, .lagoon { position: absolute; inset: 0; z-index: -1; }
 .aurora {
   inset: -30px; filter: blur(26px); animation: drift 12s ease-in-out infinite alternate;
   background: radial-gradient(circle at 85% 15%, #e8344e, transparent 48%), radial-gradient(circle at 10% 95%, #7a22c4, transparent 50%),
     radial-gradient(circle at 80% 90%, #d9661f, transparent 45%), #0d1226;
 }
+.lagoon { background: radial-gradient(circle at 50% 42%, rgba(120,255,220,.20), transparent 46%), linear-gradient(150deg, #053f49, #08705f 52%, #2a5cb4); }
 .sky { background: linear-gradient(155deg, #231d52, #63358a 55%, #d9657a); }
 .sky i {
   position: absolute; left: max(120px, calc(50% - 60px)); bottom: 34px; width: 56px; height: 56px; border-radius: 50%;
@@ -74,7 +77,13 @@ header {
 }
 .sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 84px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-h1 { font-size: 20px; margin: 0; }
+/* 題字：細い文字にグラデーション */
+h1 {
+  margin: 0; font: 300 37px/1.2 "Title", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing: .06em; white-space: nowrap; color: transparent;
+  background: linear-gradient(100deg, var(--t1), var(--t2) 48%, var(--t3)); -webkit-background-clip: text; background-clip: text;
+}
+[data-theme="training"] h1 { font-size: 29px; }
+@media (max-width: 345px) { h1 { font-size: 31px; } [data-theme="training"] h1 { font-size: 27px; } }
 header button.text { color: var(--on-hero); font-size: 15px; margin-right: -8px; }
 .hero { min-height: 140px; display: flex; flex-direction: column; justify-content: center; }
 .hero p { margin: 0; font-weight: 700; font-size: 18px; }
@@ -83,7 +92,7 @@ header button.text { color: var(--on-hero); font-size: 15px; margin-right: -8px;
 .halo { pointer-events: none; position: relative; width: 186px; height: 186px; margin: -28px auto 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .halo::before {
   content: ""; position: absolute; inset: 0; border-radius: 50%; animation: spin 1.6s cubic-bezier(.2,.7,.2,1);
-  background: conic-gradient(#00a88f, #2f7de0, #7a5be8, #3cc48a, #00a88f);
+  background: conic-gradient(#4ff0c8, #6cc0ff, #b7a2ff, #a4f59b, #4ff0c8);
   -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86%); mask: radial-gradient(closest-side, transparent 85%, #000 86%);
 }
 .halo p { font-size: 16px; min-height: 22px; line-height: 1.4; max-width: 136px; }
@@ -135,9 +144,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; }
 .daterow { display: flex; align-items: center; gap: 16px; }
 .daterow input { flex: 1; margin: 0; }
-#healthForm .grid2 { gap: 8px 12px; margin: 10px 0 14px; }
-#healthForm .grid2 label { line-height: 1.35; }
-#healthForm .grid2 input { font-size: 22px; font-weight: 800; }
+#healthForm .grid2 input { font-size: 30px; font-weight: 800; min-height: 68px; }
 .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px 12px; margin: 14px 0 18px; }
 .full { grid-column: 1 / -1; }
 .row { display: flex; gap: 10px; align-items: center; }
@@ -162,7 +169,7 @@ input[type=date], input[type=time] { -webkit-appearance: none; appearance: none;
 .step { display: flex; gap: 6px; align-items: center; }
 .step input { width: 84px; margin: 0; text-align: center; font-size: 24px; font-weight: 800; min-height: 52px; padding: 4px; }
 .step button { width: 52px; min-height: 52px; padding: 0; font-size: 24px; }
-/* 計測中は輪とボタンだけにする。終わったらタイトルと保存を出す */
+/* 計測中は輪とボタンだけにする。終わったら種目と保存を出す */
 #trainForm[data-tm="idle"] #tm-box, #trainForm[data-tm="idle"] #tm-reset, #trainForm[data-tm="done"] #tm-main { display: none; }
 #trainForm:is([data-tm="running"], [data-tm="paused"], [data-tm="between"]) :is(.setup, .recent, #t-save) { display: none; }
 #trainForm[data-tm="done"] .steprow { display: none; }
@@ -243,6 +250,7 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
 </head>
 <body data-theme="health">
 <header>
+<div class="lagoon" data-hero="health"></div>
 <div class="aurora" data-hero="training" hidden></div>
 <div class="sky" data-hero="meal" hidden><i></i><svg viewBox="0 0 330 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C70 4 120 44 190 22S290-14 330 4V84H0Z" fill="#3f2566"/><path d="M0 60C80 34 150 70 220 48S300 34 330 40V84H0Z" fill="#271a47"/></svg></div>
 <div class="wrap">
@@ -273,11 +281,7 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
         <div class="daterow"><label for="h-date">日付</label><input type="date" id="h-date"></div>
         <div class="grid2">
           <label>体重 (kg)<input id="h-weight" inputmode="decimal" autocomplete="off"></label>
-          <label>BMI<input id="h-bmi" inputmode="decimal" autocomplete="off"></label>
           <label>体脂肪率 (%)<input id="h-fat" inputmode="decimal" autocomplete="off"></label>
-          <label>骨格筋率 (%)<input id="h-muscle" inputmode="decimal" autocomplete="off"></label>
-          <label>基礎代謝 (kcal)<input id="h-bmr" inputmode="numeric" autocomplete="off"></label>
-          <label>内臓脂肪レベル<input id="h-visceral" inputmode="decimal" autocomplete="off"></label>
         </div>
         <p class="error" role="alert"></p>
         <div class="row">
@@ -305,9 +309,10 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
       <div class="seg" role="group" aria-label="種類">
         <button type="button" data-kind="strength" aria-pressed="true">筋トレ</button>
         <button type="button" data-kind="core" aria-pressed="false">体幹</button>
+        <button type="button" data-kind="run" aria-pressed="false">ランニング</button>
       </div>
       <form id="trainForm" novalidate>
-        <div class="setup"><label>タイトル<input id="t-title" maxlength="50" autocomplete="off"></label></div>
+        <div class="setup"><label>種目<input id="t-title" maxlength="50" autocomplete="off"></label></div>
         <div class="recent" id="recent" role="group" aria-label="前に記録した種目"></div>
         <div class="setup stack">
           <div class="steprow">
@@ -364,7 +369,7 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
 
 <nav aria-label="画面の切り替え"><div class="bar">
   <button type="button" data-tab="health" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>健康</button>
-  <button type="button" data-tab="training"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>筋トレ</button>
+  <button type="button" data-tab="training"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>トレーニング</button>
   <button type="button" data-tab="meal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.500 1.500-3.500 5-3.500 10H17"/></svg>食事</button>
 </div></nav>
 
@@ -383,7 +388,7 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
   <h2 id="trainDialogTitle">記録を編集</h2>
   <div class="grid2">
     <label class="full">日付<input type="date" id="e-date"></label>
-    <label class="full">タイトル<input id="e-title" maxlength="50" autocomplete="off"></label>
+    <label class="full">種目<input id="e-title" maxlength="50" autocomplete="off"></label>
     <label><span id="e-amountLabel"></span><input id="e-amount" inputmode="numeric" autocomplete="off"></label>
     <label>セット数<input id="e-sets" inputmode="numeric" autocomplete="off"></label>
   </div>
@@ -422,17 +427,22 @@ const fullDate = s => { const [y, m, d] = s.split('-').map(Number); return `${y}
 
 /* ---------- 入力チェック ---------- */
 const HEALTH = {
-  weight:   { name: '体重', unit: 'kg', min: 20, max: 300 },
-  bmi:      { name: 'BMI', unit: '', min: 5, max: 150 },
-  fat:      { name: '体脂肪率', unit: '%', min: 1, max: 80 },
-  muscle:   { name: '骨格筋率', unit: '%', min: 1, max: 80 },
-  bmr:      { name: '基礎代謝', unit: 'kcal', min: 300, max: 6000, int: true },
-  visceral: { name: '内臓脂肪レベル', unit: '', min: 0.5, max: 60 },
+  weight: { name: '体重', unit: 'kg', min: 20, max: 300 },
+  fat:    { name: '体脂肪率', unit: '%', min: 1, max: 80 },
+};
+// 以前の版で記録できた項目。画面には出さないが、記録は消さずに持ち続ける
+const OLD_HEALTH = {
+  bmi:      { name: 'BMI', min: 5, max: 150 },
+  muscle:   { name: '骨格筋率', min: 1, max: 80 },
+  bmr:      { name: '基礎代謝', min: 300, max: 6000, int: true },
+  visceral: { name: '内臓脂肪レベル', min: 0.5, max: 60 },
 };
 const REPS = { name: '回数', min: 1, max: 10000, int: true };
 const SECS = { name: '秒数', min: 1, max: 3600, int: true };
 const SETS = { name: 'セット数', min: 1, max: 100, int: true };
-const amountRule = kind => kind === 'core' ? SECS : REPS;
+const DIST = { name: '距離', min: 0.01, max: 300 };
+const amountRule = kind => ({ strength: REPS, core: SECS, run: DIST })[kind];
+const amountText = w => w.kind === 'run' ? `${w.amount}km` : `${w.amount}${w.kind === 'core' ? '秒' : '回'} × ${w.sets}セット`;
 
 function numError(v, r) {
   if (typeof v !== 'number' || !Number.isFinite(v)) return `${r.name}は数字で入力してください。`;
@@ -503,10 +513,11 @@ function parseData(text) {
       rec[k] = r[k] ?? null;
       if (rec[k] !== null) check(numError(rec[k], HEALTH[k]));
     }
+    for (const k in OLD_HEALTH) if (r[k] != null) { check(numError(r[k], OLD_HEALTH[k])); rec[k] = r[k]; }
     out.health[date] = rec;
   }
   for (const w of src.workouts) {
-    if (!isObj(w) || !['strength', 'core'].includes(w.kind) || typeof w.title !== 'string' || !w.title.trim())
+    if (!isObj(w) || !['strength', 'core', 'run'].includes(w.kind) || typeof w.title !== 'string' || !w.title.trim())
       throw new Error('筋トレの記録が壊れています。');
     check(numError(w.amount, amountRule(w.kind)));
     check(numError(w.sets, SETS));
@@ -661,7 +672,7 @@ $('healthForm').onsubmit = e => {
   const from = editingDate;
   if (from && from !== date && data.health[date]
       && !confirm(`${fullDate(date)}には別の記録があります。上書きしますか？`)) return;
-  if (commit(d => { if (from) delete d.health[from]; d.health[date] = rec; })) {
+  if (commit(d => { const old = d.health[from ?? date]; if (from) delete d.health[from]; d.health[date] = { ...old, ...rec }; })) {
     resetHealthForm();
     toast('保存しました');
     celebrate(e.target.querySelector('button.primary'));
@@ -778,7 +789,7 @@ function renderHero() {
 function renderHealth() {
   renderHero();
   renderCharts();
-  dayList('healthList', Object.keys(data.health).sort().reverse(), (box, dates) => {
+  dayList('healthList', Object.keys(data.health).filter(d => Object.keys(HEALTH).some(k => data.health[d][k] !== null)).sort().reverse(), (box, dates) => {
     const ul = el('ul', { className: 'list' });
     for (const d of dates) {
       const r = data.health[d];
@@ -796,13 +807,21 @@ function renderHealth() {
 
 /* ---------- 画面2：筋トレ ---------- */
 let kind = 'strength';
-const draft = { strength: { amount: '', sets: '' }, core: { amount: '30', sets: '3' } };
+const draft = { strength: { amount: '', sets: '' }, core: { amount: '30', sets: '3' }, run: { amount: '', sets: '' } };
+// ランは距離だけを入力する
+function setFields(prefix, k) {
+  const run = k === 'run';
+  $(prefix + '-amountLabel').textContent = amountRule(k).name + (run ? ' (km)' : '');
+  $(prefix + '-amount').inputMode = run ? 'decimal' : 'numeric';
+  $(prefix + '-title').parentElement.hidden = run;
+  $(prefix + '-sets').closest('.steprow, label').hidden = run;
+}
 function setKind(k) {
   if (k === kind) return;
   draft[kind] = { amount: $('t-amount').value, sets: $('t-sets').value };
   kind = k;
   $('t-amount').value = draft[k].amount; $('t-sets').value = draft[k].sets;
-  $('t-amountLabel').textContent = k === 'core' ? '秒数' : '回数';
+  setFields('t', k);
   document.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === k));
   clearErrors($('trainForm'));
   renderRecent();
@@ -812,9 +831,9 @@ document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => setKind(
 
 document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
   const input = $(b.dataset.step), amount = b.dataset.step === 't-amount', rule = amount ? amountRule(kind) : SETS;
-  const by = amount && kind === 'core' ? 5 : 1, d = Number(b.dataset.d);
+  const by = !amount ? 1 : { strength: 1, core: 5, run: 0.5 }[kind], d = Number(b.dataset.d);
   const v = readNumQuiet(input, rule) ?? 0;
-  // 秒数は5の倍数にそろえる
+  // 秒数は5、距離は0.5の倍数にそろえる
   const next = d > 0 ? Math.floor(v / by) * by + by : Math.ceil(v / by) * by - by;
   input.value = Math.min(rule.max, Math.max(rule.min, next));
   input.dispatchEvent(new Event('input'));
@@ -824,7 +843,7 @@ function renderRecent() {
   const seen = new Map();
   for (const w of [...data.workouts].map((w, i) => ({ w, i })).sort((a, b) => b.w.date.localeCompare(a.w.date) || b.i - a.i).map(x => x.w))
     if (w.kind === kind && !seen.has(w.title) && seen.size < 6) seen.set(w.title, w);
-  $('recent').hidden = !seen.size;
+  $('recent').hidden = !seen.size || kind === 'run';
   $('recent').replaceChildren(...[...seen.values()].map(w => el('button', { type: 'button', textContent: w.title, onclick: () => {
     $('t-title').value = w.title;
     if (kind === 'strength' || tm.state === 'idle') { $('t-amount').value = w.amount; $('t-sets').value = w.sets; }
@@ -833,8 +852,9 @@ function renderRecent() {
   } })));
 }
 function readTraining(prefix, k, errors) {
+  if (k === 'run') return { kind: k, title: 'ランニング', amount: readNum($(prefix + '-amount'), DIST, errors, true), sets: 1 };
   const title = $(prefix + '-title').value.trim();
-  mark($(prefix + '-title'), title ? '' : 'タイトルを入力してください。', errors);
+  mark($(prefix + '-title'), title ? '' : '種目を入力してください。', errors);
   return { kind: k, title,
     amount: readNum($(prefix + '-amount'), amountRule(k), errors, true),
     sets: readNum($(prefix + '-sets'), SETS, errors, true) };
@@ -846,7 +866,8 @@ $('trainForm').onsubmit = e => {
   if (showErrors(e.target, errors)) return;
   if (commit(d => { d.workouts.push({ id: newId(), date: today(), ...rec }); })) {
     $('t-title').value = '';
-    if (kind === 'strength') { $('t-amount').value = ''; $('t-sets').value = ''; } else resetTimer();
+    if (kind === 'core') resetTimer();
+    else { $('t-amount').value = ''; $('t-sets').value = ''; renderTimer(); }
     toast('保存しました');
     celebrate($('t-save'));
   }
@@ -882,7 +903,7 @@ async function keepAwake() {  // 計測中に画面が消えると音が鳴ら�
   try {
     if (tm.state !== 'running' || wake || !navigator.wakeLock) return;
     const w = await navigator.wakeLock.request('screen');
-    if (tm.state !== 'running') { w.release(); return; }
+    if (tm.state !== 'running' || wake) { w.release(); return; }
     wake = w;
     w.addEventListener('release', () => { if (wake === w) wake = null; });
   } catch {}
@@ -925,7 +946,7 @@ $('tm-main').onclick = () => {
 };
 function resetTimer() { stopTick(); tm.state = 'idle'; renderTimer(); }
 $('tm-reset').onclick = resetTimer;
-['t-amount', 't-sets'].forEach(id => $(id).addEventListener('input', () => { if (kind === 'core') renderTimer(); }));
+['t-amount', 't-sets'].forEach(id => $(id).addEventListener('input', () => renderTimer()));
 
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function renderTimer() {
@@ -966,12 +987,12 @@ function renderTraining() {
     for (const d of dates) {
       const ul = el('ul', { className: 'list' });
       for (const w of data.workouts.filter(w => w.date === d))
-        ul.append(item(w.title, `${w.amount}${w.kind === 'core' ? '秒' : '回'} × ${w.sets}セット`, `${md(d)}の「${w.title}」`,
+        ul.append(item(w.title, amountText(w), `${md(d)}の「${w.title}」`,
           () => {
             editingTrain = w;
             clearErrors($('trainDialog'));
             $('e-date').value = w.date; $('e-title').value = w.title; $('e-amount').value = w.amount; $('e-sets').value = w.sets;
-            $('e-amountLabel').textContent = amountRule(w.kind).name;
+            setFields('e', w.kind);
             $('trainDialog').showModal();
           },
           () => commit(x => { x.workouts = x.workouts.filter(y => y.id !== w.id); })));
@@ -1119,7 +1140,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 
 /* ---------- 全体 ---------- */
 let tab = 'health';
-const TABS = { health: ['健康', renderHealth], training: ['筋トレ', renderTraining], meal: ['食事', renderMeal] };
+const TABS = { health: ['健康', renderHealth], training: ['トレーニング', renderTraining], meal: ['食事', renderMeal] };
 function render() { TABS[tab][1](); animateCharts = false; }
 function applyTheme() {
   document.body.dataset.theme = tab;
