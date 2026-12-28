@@ -133,7 +133,11 @@ input {
 input:focus { outline: 0; border-color: var(--series); background: var(--surface); }
 input[aria-invalid="true"] { border-color: var(--danger); }
 input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; }
-label.lead input { font-size: 28px; font-weight: 800; min-height: 64px; }
+.daterow { display: flex; align-items: center; gap: 16px; }
+.daterow input { flex: 1; margin: 0; }
+#healthForm .grid2 { gap: 8px 12px; margin: 10px 0 14px; }
+#healthForm .grid2 label { line-height: 1.35; }
+#healthForm .grid2 input { font-size: 22px; font-weight: 800; }
 .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px 12px; margin: 14px 0 18px; }
 .full { grid-column: 1 / -1; }
 .row { display: flex; gap: 10px; align-items: center; }
@@ -147,12 +151,6 @@ label.lead input { font-size: 28px; font-weight: 800; min-height: 64px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 
-details { margin: 0 0 14px; }
-summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--accent-ink); list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary svg { transition: transform .2s; }
-details[open] summary svg { transform: rotate(180deg); }
-details .grid2 { margin: 6px 0 4px; }
 /* 筋トレ入力 */
 #trainForm { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
 #trainForm .error { margin: 0; }
@@ -270,37 +268,17 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
 <main class="wrap">
   <!-- 画面1：健康 -->
   <div id="screen-health">
-    <section class="card" id="heightCard">
-      <div class="row between" id="heightView" hidden>
-        <span>身長 <b id="heightText"></b> cm</span>
-        <button type="button" class="text" id="heightEdit">変更</button>
-      </div>
-      <form id="heightForm" novalidate>
-        <label for="height">身長 (cm)</label>
-        <div class="row">
-          <input id="height" class="grow" inputmode="decimal" autocomplete="off">
-          <button class="primary">登録</button>
-        </div>
-        <p class="error" role="alert"></p>
-      </form>
-    </section>
-
     <section class="card">
       <form id="healthForm" novalidate>
+        <div class="daterow"><label for="h-date">日付</label><input type="date" id="h-date"></div>
         <div class="grid2">
-          <label class="full">日付<input type="date" id="h-date"></label>
-          <label class="lead">体重 (kg)<input id="h-weight" inputmode="decimal" autocomplete="off"></label>
-          <label class="lead">体脂肪率 (%)<input id="h-fat" inputmode="decimal" autocomplete="off"></label>
-        </div>
-        <details id="healthMore">
-          <summary><span>その他の項目</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="grid2">
+          <label>体重 (kg)<input id="h-weight" inputmode="decimal" autocomplete="off"></label>
           <label>BMI<input id="h-bmi" inputmode="decimal" autocomplete="off"></label>
+          <label>体脂肪率 (%)<input id="h-fat" inputmode="decimal" autocomplete="off"></label>
           <label>骨格筋率 (%)<input id="h-muscle" inputmode="decimal" autocomplete="off"></label>
           <label>基礎代謝 (kcal)<input id="h-bmr" inputmode="numeric" autocomplete="off"></label>
           <label>内臓脂肪レベル<input id="h-visceral" inputmode="decimal" autocomplete="off"></label>
         </div>
-        </details>
         <p class="error" role="alert"></p>
         <div class="row">
           <button class="primary grow">保存する</button>
@@ -451,7 +429,6 @@ const HEALTH = {
   bmr:      { name: '基礎代謝', unit: 'kcal', min: 300, max: 6000, int: true },
   visceral: { name: '内臓脂肪レベル', unit: '', min: 0.5, max: 60 },
 };
-const HEIGHT = { name: '身長', min: 100, max: 250 };
 const REPS = { name: '回数', min: 1, max: 10000, int: true };
 const SECS = { name: '秒数', min: 1, max: 3600, int: true };
 const SETS = { name: 'セット数', min: 1, max: 100, int: true };
@@ -505,7 +482,7 @@ function clearErrors(root) {
 }
 
 /* ---------- 保存 ---------- */
-const emptyData = () => ({ app: 'diet-app', version: 1, heightCm: null, health: {}, workouts: [], meals: [] });
+const emptyData = () => ({ app: 'diet-app', version: 1, health: {}, workouts: [], meals: [] });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 // 読み込んだデータを検査し、必要な項目だけを取り出す。不正なら例外
@@ -516,7 +493,6 @@ function parseData(text) {
   if (!isObj(src) || src.app !== 'diet-app' || src.version !== 1 || !isObj(src.health)
       || !Array.isArray(src.workouts) || !Array.isArray(src.meals)) throw new Error('このアプリのデータではありません。');
   const out = emptyData();
-  if (src.heightCm != null) { check(numError(src.heightCm, HEIGHT)); out.heightCm = src.heightCm; }
   // 未来日かどうかは端末の時計次第なので、ここでは形式だけを見る
   const okDate = s => { const e = dateError(s); if (e && !e.startsWith('未来')) throw new Error(e); return s; };
   for (const [date, r] of Object.entries(src.health)) {
@@ -527,7 +503,6 @@ function parseData(text) {
       rec[k] = r[k] ?? null;
       if (rec[k] !== null) check(numError(rec[k], HEALTH[k]));
     }
-    rec.bmiManual = r.bmiManual === true;
     out.health[date] = rec;
   }
   for (const w of src.workouts) {
@@ -650,15 +625,8 @@ const uniqueDays = rows => [...new Set(rows.map(r => r.date))].sort().reverse();
 /* ---------- 画面1：健康 ---------- */
 const hInput = k => $('h-' + k);
 let touched = new Set();   // 手で入力した項目
-let bmiManual = false;
 let editingDate = null;    // 一覧から編集中の日付
 
-function autoBmi() {
-  if (bmiManual) return;
-  const w = readNumQuiet(hInput('weight'), HEALTH.weight);
-  const bmi = w && data.heightCm ? w / (data.heightCm / 100) ** 2 : null;
-  hInput('bmi').value = bmi ? bmi.toFixed(1) : '';
-}
 function readNumQuiet(input, rule) {
   const v = Number(input.value.normalize('NFKC').trim() || NaN);
   return numError(v, rule) ? null : v;
@@ -667,31 +635,20 @@ function readNumQuiet(input, rule) {
 function fillHealth() {
   const rec = data.health[hInput('date').value];
   for (const k in HEALTH) if (!touched.has(k)) hInput(k).value = rec?.[k] ?? '';
-  if (!touched.has('bmi')) bmiManual = !!rec?.bmiManual;
-  if (!bmiManual && (touched.has('weight') || rec?.bmi == null)) autoBmi();
   healthNote();
 }
-// 開閉の状態を覚えておき、毎日全項目を記録する人は開いたままにする
-try { $('healthMore').open = localStorage.getItem('diet-app-more') === '1'; } catch {}
-$('healthMore').querySelector('summary').addEventListener('click', () => {
-  try { localStorage.setItem('diet-app-more', $('healthMore').open ? '0' : '1'); } catch {}
-});
 function healthNote() {
   $('healthForm').querySelector('button.primary').textContent = data.health[hInput('date').value] ? '更新する' : '保存する';
   $('healthCancel').hidden = !editingDate;
 }
 function resetHealthForm(date = today(), editing = false) {
-  touched = new Set(); bmiManual = false;
+  touched = new Set();
   editingDate = editing ? date : null;
   hInput('date').value = date;
   clearErrors($('healthForm'));
   fillHealth();
 }
-for (const k in HEALTH) hInput(k).addEventListener('input', () => {
-  touched.add(k);
-  if (k === 'bmi') bmiManual = hInput('bmi').value.trim() !== '';   // 空にすると自動計算に戻る
-  if (k === 'weight') autoBmi();
-});
+for (const k in HEALTH) hInput(k).addEventListener('input', () => touched.add(k));
 hInput('date').addEventListener('change', () => { editingDate ? healthNote() : fillHealth(); });
 $('healthCancel').onclick = () => resetHealthForm();
 $('healthForm').onsubmit = e => {
@@ -700,11 +657,7 @@ $('healthForm').onsubmit = e => {
   mark(hInput('date'), dateError(date), errors);
   for (const k in HEALTH) rec[k] = readNum(hInput(k), HEALTH[k], errors);
   if (!errors.length && Object.values(rec).every(v => v === null)) errors.push('少なくとも1項目を入力してください。');
-  if (showErrors(e.target, errors)) {
-    if ($('healthMore').querySelector('[aria-invalid]')) $('healthMore').open = true;
-    return;
-  }
-  rec.bmiManual = bmiManual;
+  if (showErrors(e.target, errors)) return;
   const from = editingDate;
   if (from && from !== date && data.health[date]
       && !confirm(`${fullDate(date)}には別の記録があります。上書きしますか？`)) return;
@@ -714,22 +667,6 @@ $('healthForm').onsubmit = e => {
     celebrate(e.target.querySelector('button.primary'));
   }
 };
-
-$('heightEdit').onclick = () => { $('heightView').hidden = true; $('heightForm').hidden = false; $('height').value = data.heightCm; $('height').focus(); };
-$('heightForm').onsubmit = e => {
-  e.preventDefault();
-  const errors = [], h = readNum($('height'), HEIGHT, errors, true);
-  if (showErrors(e.target, errors)) return;
-  if (commit(d => { d.heightCm = h; })) { renderHeight(); autoBmi(); healthNote(); toast('保存しました'); }
-};
-function renderHeight() {
-  $('heightView').hidden = !data.heightCm;
-  $('heightForm').hidden = !!data.heightCm;
-  $('heightText').textContent = data.heightCm ?? '';
-  // 登録前は一番上、登録後は一番下に置く
-  const screen = $('screen-health'), card = $('heightCard'), first = screen.firstElementChild;
-  if (data.heightCm ? screen.lastElementChild !== card : first !== card) data.heightCm ? screen.append(card) : screen.prepend(card);
-}
 
 let unit = 'day';
 document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => {
@@ -840,7 +777,6 @@ function renderHero() {
 }
 function renderHealth() {
   renderHero();
-  renderHeight();
   renderCharts();
   dayList('healthList', Object.keys(data.health).sort().reverse(), (box, dates) => {
     const ul = el('ul', { className: 'list' });
