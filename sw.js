@@ -1,7 +1,7 @@
 'use strict';
 // アプリ本体を端末に保存し、オフラインでも開けるようにする。記録データは扱わない。
 const PREFIX = 'diet-app-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

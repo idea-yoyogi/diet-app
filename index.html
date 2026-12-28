@@ -2,138 +2,275 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- 外部サイトとの通信を禁止し、記録が端末の外へ送られないようにする -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ダイエット管理">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2faf7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>ダイエット管理</title>
 <style>
+/* 画面ごとのテーマ：健康=リング、筋トレ=オーロラ、食事=夕暮れの空 */
 :root {
   color-scheme: light;
-  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.12);
-  --series: #257de0; --accent: #2370cd; --accent-ink: #1b64be; --wash: #e9f2fd;
-  --danger: #b92627;
+  --surface: #ffffff; --field: #f3f5f4; --ink: #17211d; --ink2: #5d6863;
+  --grid: #e6eae8; --axis: #bcc4c0; --danger: #b3261e;
+  --shadow: 0 1px 2px rgba(20,40,32,.05), 0 10px 28px rgba(20,40,32,.08);
+}
+body, body[data-theme="health"] {
+  --page: #f2faf7; --hero: #f2faf7; --on-hero: #16302a;
+  --accent: #08795a; --on-accent: #ffffff; --accent-ink: #08694f; --series: #0c8c68; --wash: #dcf3ea;
+}
+body[data-theme="training"] {
+  --page: #f8f3f7; --hero: #0d1226; --on-hero: #ffffff;
+  --accent: #c2264a; --on-accent: #ffffff; --accent-ink: #a81c3f; --series: #d93a5c; --wash: #fde4ea;
+}
+body[data-theme="meal"] {
+  --page: #f8f4fb; --hero: #231d52; --on-hero: #ffffff;
+  --accent: #63358a; --on-accent: #ffffff; --accent-ink: #5b3085; --series: #8350b8; --wash: #f0e6f8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.14);
-    --series: #338ced; --accent: #2370cd; --accent-ink: #84b9f3; --wash: #15283f;
-    --danger: #f58586;
+    --surface: #1a1f1d; --field: #252b29; --ink: #eef3f1; --ink2: #a3aeaa;
+    --grid: #2f3634; --axis: #4a5350; --danger: #ff9b92; --shadow: none;
   }
+  body, body[data-theme="health"] { --page: #0e1211; --hero: #0e1211; --on-hero: #eef3f1; --accent-ink: #62d6ae; --series: #2bb68a; --wash: #12392e; }
+  body[data-theme="training"] { --page: #110f14; --accent-ink: #ff91a8; --series: #f0607f; --wash: #451c2a; }
+  body[data-theme="meal"] { --page: #100f16; --accent: #7a48ad; --accent-ink: #cdb0f2; --series: #a67fe0; --wash: #33244a; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font: 16px/1.6 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  margin: 0; background: var(--page); color: var(--ink); min-height: 100vh;
+  font: 16px/1.6 "Hiragino Maru Gothic ProN", ui-rounded, system-ui, -apple-system, "Yu Gothic UI", "Segoe UI", sans-serif;
+  padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent; transition: background-color .35s;
 }
 .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
-header { padding-top: calc(12px + env(safe-area-inset-top)); }
-header .wrap { display: flex; align-items: center; justify-content: space-between; }
-h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 16px; margin: 0; }
-h3 { font-size: 14px; margin: 16px 0 0; color: var(--ink2); font-weight: 600; }
-section.card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: 16px; margin: 12px 0;
+
+/* 上部 */
+header {
+  position: relative; isolation: isolate; overflow: hidden; background: var(--hero); color: var(--on-hero);
+  padding: calc(10px + env(safe-area-inset-top)) 0 50px;
 }
+.sky, .aurora { position: absolute; inset: 0; z-index: -1; }
+.aurora {
+  inset: -30px; filter: blur(26px); animation: drift 12s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 85% 15%, #e8344e, transparent 48%), radial-gradient(circle at 10% 95%, #7a22c4, transparent 50%),
+    radial-gradient(circle at 80% 90%, #d9661f, transparent 45%), #0d1226;
+}
+.sky { background: linear-gradient(155deg, #231d52, #63358a 55%, #d9657a); }
+.sky i {
+  position: absolute; left: max(120px, calc(50% - 60px)); bottom: 34px; width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(#fff3cf, #ffd98a); box-shadow: 0 0 50px 26px rgba(255,217,138,.38); animation: sun 1.2s cubic-bezier(.2,.8,.3,1);
+}
+.sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 84px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+h1 { font-size: 20px; margin: 0; }
+header button.text { color: var(--on-hero); font-size: 15px; margin-right: -8px; }
+.hero { min-height: 140px; display: flex; flex-direction: column; justify-content: center; }
+.hero p { margin: 0; font-weight: 700; font-size: 18px; }
+.hero.center { align-items: center; text-align: center; }
+/* 健康：グラデーションの輪（飾り） */
+.halo { pointer-events: none; position: relative; width: 186px; height: 186px; margin: -28px auto 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; animation: spin 1.6s cubic-bezier(.2,.7,.2,1);
+  background: conic-gradient(#00a88f, #2f7de0, #7a5be8, #3cc48a, #00a88f);
+  -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86%); mask: radial-gradient(closest-side, transparent 85%, #000 86%);
+}
+.halo p { font-size: 16px; min-height: 22px; line-height: 1.4; max-width: 136px; }
+.halo .big { font-size: 50px; white-space: nowrap; }
+.halo .big.long { font-size: 38px; }
+.halo .big small { font-size: 16px; margin-left: 3px; }
+.big { font-size: 76px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.big small { font-size: 24px; margin-left: 6px; letter-spacing: 0; }
+.big.pop { animation: pop .5s cubic-bezier(.3,1.7,.5,1); transform-origin: 0 70%; }
+.hero.meal { flex-direction: row; align-items: center; justify-content: space-between; }
+#eat {
+  flex: none; width: 144px; height: 144px; border-radius: 50%; border: 0; font-size: 26px; font-weight: 800;
+  background: #ffd98a; color: #2a1c4c; box-shadow: 0 0 0 8px rgba(255,217,138,.22);
+  transition: transform .15s, box-shadow .15s;
+}
+#eat:active { transform: scale(.92); box-shadow: 0 0 0 16px rgba(255,217,138,.22); }
+#eat:disabled { opacity: 1; }
+
+h2 { font-size: 17px; margin: 0; }
+h3 { font-size: 15px; margin: 18px 0 2px; color: var(--accent-ink); font-weight: 700; }
+main { margin-top: -36px; }
+#screen-training { scroll-margin-top: 16px; }
+section.card { background: var(--surface); border-radius: 22px; padding: 20px; margin: 0 0 14px; box-shadow: var(--shadow); animation: rise .45s cubic-bezier(.2,.8,.3,1) backwards; }
+section.card:nth-of-type(2) { animation-delay: .06s; }
+section.card:nth-of-type(3) { animation-delay: .12s; }
+section.card:nth-of-type(4) { animation-delay: .18s; }
+
 button, input { font: inherit; color: inherit; }
 button {
-  min-height: 44px; padding: 8px 16px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface); touch-action: manipulation;
+  min-height: 48px; padding: 8px 18px; border-radius: 16px; cursor: pointer; font-weight: 600;
+  border: 0; background: var(--wash); color: var(--accent-ink); touch-action: manipulation; transition: transform .12s;
 }
+button:active { transform: scale(.96); }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 17px; min-height: 54px; }
 button.wide { width: 100%; }
-button.text { border: 0; background: none; color: var(--accent-ink); padding: 8px; }
-button.text.danger { color: var(--danger); }
-:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
-label { display: block; font-size: 13px; color: var(--ink2); min-width: 0; }
+button.text { background: none; color: var(--accent-ink); padding: 8px; min-height: 44px; }
+button.icon { width: 44px; min-height: 44px; padding: 0; background: none; color: var(--ink2); display: grid; place-items: center; }
+svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid var(--series); outline-offset: 2px; }
+header :focus-visible { outline-color: var(--on-hero); }
+label { display: block; font-size: 15px; color: var(--ink); min-width: 0; font-weight: 600; }
 input {
-  display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 8px 10px;
-  border: 1px solid var(--axis); border-radius: 10px; background: var(--surface);
-  color: var(--ink); font-size: 16px;
+  display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 4px; padding: 8px 14px;
+  border: 2px solid transparent; border-radius: 14px; background: var(--field); color: var(--ink); font-size: 17px; font-weight: 600;
 }
+input:focus { outline: 0; border-color: var(--series); background: var(--surface); }
 input[aria-invalid="true"] { border-color: var(--danger); }
 input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; }
-.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin: 12px 0; }
+label.lead input { font-size: 28px; font-weight: 800; min-height: 64px; }
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px 12px; margin: 14px 0 18px; }
 .full { grid-column: 1 / -1; }
-.row { display: flex; gap: 8px; align-items: center; }
+.row { display: flex; gap: 10px; align-items: center; }
 .between { justify-content: space-between; }
 .row > .grow { flex: 1; }
-.note { font-size: 13px; color: var(--ink2); margin: 8px 0 0; }
-.error { font-size: 14px; color: var(--danger); margin: 8px 0; white-space: pre-line; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.error { font-size: 14px; color: var(--danger); font-weight: 600; margin: 8px 0; white-space: pre-line; }
 .error:empty { display: none; }
-.seg { display: flex; background: var(--grid); border-radius: 10px; padding: 3px; }
-.seg button { flex: 1; border: 0; background: none; min-height: 40px; border-radius: 8px; padding: 4px 16px; }
-.seg button[aria-pressed="true"] { background: var(--surface); font-weight: 600; }
+.seg { display: flex; background: var(--field); border-radius: 16px; padding: 4px; }
+.seg button { flex: 1; background: none; color: var(--ink2); min-height: 44px; border-radius: 12px; padding: 4px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+
+details { margin: 0 0 14px; }
+summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--accent-ink); list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary svg { transition: transform .2s; }
+details[open] summary svg { transform: rotate(180deg); }
+details .grid2 { margin: 6px 0 4px; }
+/* 筋トレ入力 */
+#trainForm { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+#trainForm .error { margin: 0; }
+.recent { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none; }
+.recent button { flex: none; min-height: 44px; font-size: 14px; padding: 6px 14px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack { display: grid; gap: 10px; }
+.steprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.steprow label { font-size: 15px; color: var(--ink); }
+.step { display: flex; gap: 6px; align-items: center; }
+.step input { width: 84px; margin: 0; text-align: center; font-size: 24px; font-weight: 800; min-height: 52px; padding: 4px; }
+.step button { width: 52px; min-height: 52px; padding: 0; font-size: 24px; }
+/* 計測中は輪とボタンだけにする。終わったらタイトルと保存を出す */
+#trainForm[data-tm="idle"] #tm-box, #trainForm[data-tm="idle"] #tm-reset, #trainForm[data-tm="done"] #tm-main { display: none; }
+#trainForm:is([data-tm="running"], [data-tm="paused"], [data-tm="between"]) :is(.setup, .recent, #t-save) { display: none; }
+#trainForm[data-tm="done"] .steprow { display: none; }
+#trainForm[data-tm="done"] #timer { display: contents; }
+#trainForm[data-tm="done"] #tm-box { order: -1; padding: 0; }
+#trainForm[data-tm="done"] #timer .row { order: 1; }
+#trainForm[data-tm="done"] .ring { width: 170px; }
+#trainForm[data-tm="done"] .sec { font-size: 52px; }
+#trainForm[data-tm="done"] .set { font-size: 14px; margin-top: 2px; }
+#trainForm[data-tm="done"] #tm-reset { width: 100%; }
+/* 食べた時刻のボタン */
+.times { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.times button { min-height: 44px; padding: 6px 16px; font-variant-numeric: tabular-nums; }
+
 /* 一覧 */
 ul.list { list-style: none; margin: 0; padding: 0; }
-ul.list li { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--grid); padding: 6px 0; }
+ul.list li { display: flex; align-items: center; border-top: 1px solid var(--grid); padding: 10px 0; }
 ul.list li:first-child { border-top: 0; }
-ul.list .main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-ul.list .sub { font-size: 13px; color: var(--ink2); }
-ul.list button { flex: none; font-size: 14px; }
+ul.list .main { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+ul.list .sub { font-size: 15px; font-weight: 500; color: var(--ink2); }
+
+
 /* グラフ */
-.chart { margin-top: 12px; }
+.chart { margin-top: 18px; }
 .chart .plot { display: flex; }
-.chart .scroll { flex: 1; min-width: 0; overflow-x: auto; }
+.chart .scroll { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .chart svg { display: block; flex: none; }
 .chart text { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
-.chart text.strong { fill: var(--ink); font-size: 13px; font-weight: 600; }
-.readout { min-height: 28px; margin: 4px 0; }
-.readout b { font-size: 18px; }
-.readout span { font-size: 13px; color: var(--ink2); margin-left: 8px; }
+.chart text.strong { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.readout { min-height: 36px; margin: 2px 0 6px; }
+.readout b { font-size: 26px; font-weight: 800; }
+.readout span { font-size: 15px; color: var(--ink2); margin-left: 8px; }
+.reveal .scroll { animation: reveal .8s cubic-bezier(.3,.7,.3,1); }
+.reveal circle.meal { animation: dot .45s cubic-bezier(.3,1.7,.5,1) backwards; transform-box: fill-box; transform-origin: center; }
+
 /* タイマー */
-.timer { text-align: center; padding: 8px 0 12px; }
-.timer .sec { font-size: 88px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
-.timer .sec small { font-size: 24px; margin-left: 4px; }
-.timer .set { font-size: 24px; font-weight: 600; }
-/* 食事 */
-#eat { min-height: 88px; font-size: 26px; border-radius: 16px; }
-.count { font-size: 40px; font-weight: 600; line-height: 1.2; }
-.count small { font-size: 18px; }
+.timer { text-align: center; padding: 4px 0 14px; }
+.ring { position: relative; width: min(260px, 100%); margin: 0 auto; }
+.ring svg { display: block; width: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 16; }
+.ring .track { stroke: var(--wash); }
+.ring .bar { stroke: url(#tm-grad); stroke-linecap: round; }
+.ring .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sec { font-size: 84px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.sec.long { font-size: 58px; }
+.sec small { font-size: 20px; margin-left: 2px; letter-spacing: 0; }
+.set { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.timer.done .ring { animation: pop .6s cubic-bezier(.3,1.7,.5,1); }
+
 /* 下部タブ */
-nav {
-  position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
-  border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); z-index: 5;
+nav { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; pointer-events: none; }
+nav .bar {
+  pointer-events: auto; display: flex; gap: 4px; width: min(420px, calc(100vw - 32px)); margin: 0 auto; padding: 6px;
+  background: var(--surface); border-radius: 26px; box-shadow: 0 0 0 1px var(--grid), 0 10px 30px rgba(0,0,0,.18);
 }
-nav .wrap { display: flex; }
-nav button { flex: 1; border: 0; background: none; border-radius: 0; min-height: 58px; color: var(--ink2); border-top: 3px solid transparent; }
-nav button[aria-current="page"] { color: var(--accent-ink); font-weight: 700; border-top-color: var(--series); }
-dialog {
-  width: min(440px, calc(100vw - 32px)); border: 1px solid var(--border); border-radius: 16px;
-  background: var(--surface); color: var(--ink); padding: 20px;
-}
-dialog::backdrop { background: rgba(0,0,0,.45); }
+nav button { flex: 1; background: none; color: var(--ink2); border-radius: 20px; min-height: 58px; padding: 4px; font-size: 12px; line-height: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav button[aria-current="page"] { background: var(--wash); color: var(--accent-ink); font-weight: 800; }
+nav button[aria-current="page"] svg { animation: pop .45s cubic-bezier(.3,1.7,.5,1); }
+
+dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 24px; background: var(--surface); color: var(--ink); padding: 22px; }
+dialog[open] { animation: rise .3s cubic-bezier(.2,.8,.3,1); }
+dialog::backdrop { background: rgba(10,18,15,.55); }
 #toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom));
-  background: var(--ink); color: var(--page); border-radius: 10px; padding: 10px 16px; z-index: 10;
-  max-width: calc(100vw - 32px); width: max-content; font-size: 14px;
+  position: fixed; left: 50%; translate: -50% 0; bottom: calc(98px + env(safe-area-inset-bottom)); animation: rise .3s;
+  background: var(--ink); color: var(--page); border-radius: 999px; padding: 10px 20px; z-index: 10;
+  max-width: calc(100vw - 32px); width: max-content; font-size: 14px; font-weight: 700;
 }
+.bit { position: fixed; z-index: 20; pointer-events: none; width: 9px; height: 13px; border-radius: 3px; }
+@keyframes spin { from { transform: rotate(-300deg); } }
+@keyframes sun { from { transform: translateY(60px); } }
+@keyframes drift { to { transform: translate(18px,-12px) scale(1.12) rotate(4deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pop { from { transform: scale(.7); } }
+@keyframes dot { from { transform: scale(0); } }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
-<header><div class="wrap">
-  <h1 id="screenTitle">健康</h1>
-  <button type="button" class="text" id="openData">データ保存・復元</button>
+<body data-theme="health">
+<header>
+<div class="aurora" data-hero="training" hidden></div>
+<div class="sky" data-hero="meal" hidden><i></i><svg viewBox="0 0 330 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C70 4 120 44 190 22S290-14 330 4V84H0Z" fill="#3f2566"/><path d="M0 60C80 34 150 70 220 48S300 34 330 40V84H0Z" fill="#271a47"/></svg></div>
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="screenTitle">健康</h1>
+    <button type="button" class="text" id="openData">データ</button>
+  </div>
+  <div class="halo" data-hero="health">
+    <p id="heroLabel"></p>
+    <div class="big" id="heroWeight"></div>
+    <p id="heroDiff"></p>
+  </div>
+  <div class="hero center" data-hero="training" hidden>
+    <p>今日</p>
+    <div class="big"><span id="heroTrain">0</span><small>種目</small></div>
+  </div>
+  <div class="hero meal" data-hero="meal" hidden>
+    <div><p>今日</p><div class="big"><span id="mealCount">0</span><small>回</small></div></div>
+    <button type="button" id="eat">食べた</button>
+  </div>
 </div></header>
 
 <main class="wrap">
   <!-- 画面1：健康 -->
   <div id="screen-health">
-    <section class="card">
+    <section class="card" id="heightCard">
       <div class="row between" id="heightView" hidden>
         <span>身長 <b id="heightText"></b> cm</span>
         <button type="button" class="text" id="heightEdit">変更</button>
@@ -144,24 +281,26 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
           <input id="height" class="grow" inputmode="decimal" autocomplete="off">
           <button class="primary">登録</button>
         </div>
-        <p class="note">登録すると、体重からBMIを自動計算します。</p>
         <p class="error" role="alert"></p>
       </form>
     </section>
 
     <section class="card">
       <form id="healthForm" novalidate>
-        <h2 id="healthFormTitle">今日の状態を記録</h2>
         <div class="grid2">
           <label class="full">日付<input type="date" id="h-date"></label>
-          <label>体重 (kg)<input id="h-weight" inputmode="decimal" autocomplete="off"></label>
-          <label>BMI（自動計算）<input id="h-bmi" inputmode="decimal" autocomplete="off"></label>
-          <label>体脂肪率 (%)<input id="h-fat" inputmode="decimal" autocomplete="off"></label>
+          <label class="lead">体重 (kg)<input id="h-weight" inputmode="decimal" autocomplete="off"></label>
+          <label class="lead">体脂肪率 (%)<input id="h-fat" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <details id="healthMore">
+          <summary><span>その他の項目</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="grid2">
+          <label>BMI<input id="h-bmi" inputmode="decimal" autocomplete="off"></label>
           <label>骨格筋率 (%)<input id="h-muscle" inputmode="decimal" autocomplete="off"></label>
           <label>基礎代謝 (kcal)<input id="h-bmr" inputmode="numeric" autocomplete="off"></label>
           <label>内臓脂肪レベル<input id="h-visceral" inputmode="decimal" autocomplete="off"></label>
         </div>
-        <p class="note" id="healthNote" hidden>この日は記録済みです。保存すると上書きします。</p>
+        </details>
         <p class="error" role="alert"></p>
         <div class="row">
           <button class="primary grow">保存する</button>
@@ -173,13 +312,13 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
     <section class="card">
       <div class="seg" role="group" aria-label="グラフの単位">
         <button type="button" data-unit="day" aria-pressed="true">日毎</button>
-        <button type="button" data-unit="week" aria-pressed="false">週毎（平均）</button>
+        <button type="button" data-unit="week" aria-pressed="false">週毎</button>
       </div>
       <div class="chart" id="chart-weight"></div>
       <div class="chart" id="chart-fat" style="margin-top:24px"></div>
     </section>
 
-    <section class="card"><h2>これまでの記録</h2><div id="healthList"></div></section>
+    <section class="card"><h2>記録</h2><div id="healthList"></div></section>
   </div>
 
   <!-- 画面2：筋トレ -->
@@ -190,18 +329,38 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
         <button type="button" data-kind="core" aria-pressed="false">体幹</button>
       </div>
       <form id="trainForm" novalidate>
-        <div class="grid2">
-          <label class="full">タイトル<input id="t-title" maxlength="50" autocomplete="off"></label>
-          <label><span id="t-amountLabel">回数</span><input id="t-amount" inputmode="numeric" autocomplete="off"></label>
-          <label>セット数<input id="t-sets" inputmode="numeric" autocomplete="off"></label>
+        <div class="setup"><label>タイトル<input id="t-title" maxlength="50" autocomplete="off"></label></div>
+        <div class="recent" id="recent" role="group" aria-label="前に記録した種目"></div>
+        <div class="setup stack">
+          <div class="steprow">
+            <label for="t-amount"><span id="t-amountLabel">回数</span></label>
+            <div class="step">
+              <button type="button" data-step="t-amount" data-d="-1" aria-label="減らす">−</button>
+              <input id="t-amount" inputmode="numeric" autocomplete="off">
+              <button type="button" data-step="t-amount" data-d="1" aria-label="増やす">＋</button>
+            </div>
+          </div>
+          <div class="steprow">
+            <label for="t-sets">セット数</label>
+            <div class="step">
+              <button type="button" data-step="t-sets" data-d="-1" aria-label="セット数を減らす">−</button>
+              <input id="t-sets" inputmode="numeric" autocomplete="off">
+              <button type="button" data-step="t-sets" data-d="1" aria-label="セット数を増やす">＋</button>
+            </div>
+          </div>
         </div>
         <div id="timer" hidden>
-          <div class="timer">
-            <div class="sec"><span id="tm-sec">0</span><small>秒</small></div>
-            <div class="set" id="tm-set"></div>
-            <div class="note" id="tm-status" role="status"></div>
+          <div class="timer" id="tm-box">
+            <div class="ring">
+              <svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="tm-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8344e"/><stop offset=".5" stop-color="#d9661f"/><stop offset="1" stop-color="#9a45dc"/></linearGradient></defs><circle class="track" cx="120" cy="120" r="108"/><circle class="bar" id="tm-bar" cx="120" cy="120" r="108" pathLength="100" stroke-dasharray="100 200"/></svg>
+              <div class="in">
+                <div class="sec" id="tm-num"><span id="tm-sec">0</span><small>秒</small></div>
+                <div class="set" id="tm-set"></div>
+              </div>
+            </div>
+            <div class="sr" id="tm-status" role="status"></div>
           </div>
-          <div class="row" style="margin-bottom:12px">
+          <div class="row">
             <button type="button" class="grow primary" id="tm-main">開始</button>
             <button type="button" id="tm-reset">リセット</button>
           </div>
@@ -210,29 +369,25 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
         <button class="wide primary" id="t-save">記録する</button>
       </form>
     </section>
-    <section class="card"><h2>これまでの記録</h2><div id="trainList"></div></section>
+    <section class="card"><h2>記録</h2><div id="trainList"></div></section>
   </div>
 
   <!-- 画面3：食事 -->
   <div id="screen-meal" hidden>
     <section class="card">
-      <button type="button" class="primary wide" id="eat">食べた</button>
-      <button type="button" class="text wide" id="mealAdd">日時を指定して追加</button>
-    </section>
-    <section class="card">
-      <h2>今日の食事</h2>
-      <div class="count"><span id="mealCount">0</span><small> 回</small></div>
+      <h2>今日</h2>
       <div id="mealToday"></div>
+      <button type="button" class="wide" id="mealAdd" style="margin-top:10px">あとから追加</button>
     </section>
-    <section class="card"><h2>食べた時刻（直近7日間）</h2><div class="chart" id="chart-meal"></div></section>
-    <section class="card"><h2>昨日までの記録</h2><div id="mealList"></div></section>
+    <section class="card"><h2>7日間</h2><div class="chart" id="chart-meal"></div></section>
+    <section class="card"><h2>これまで</h2><div id="mealList"></div></section>
   </div>
 </main>
 
-<nav aria-label="画面の切り替え"><div class="wrap">
-  <button type="button" data-tab="health" aria-current="page">健康</button>
-  <button type="button" data-tab="training">筋トレ</button>
-  <button type="button" data-tab="meal">食事</button>
+<nav aria-label="画面の切り替え"><div class="bar">
+  <button type="button" data-tab="health" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>健康</button>
+  <button type="button" data-tab="training"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>筋トレ</button>
+  <button type="button" data-tab="meal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.500 1.500-3.500 5-3.500 10H17"/></svg>食事</button>
 </div></nav>
 
 <dialog id="mealDialog" aria-labelledby="mealDialogTitle"><form novalidate>
@@ -243,6 +398,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   </div>
   <p class="error" role="alert"></p>
   <div class="row"><button class="primary grow">保存する</button><button type="button" data-close>やめる</button></div>
+  <button type="button" class="text wide" id="m-delete" style="color:var(--danger);margin-top:8px">この食事を削除</button>
 </form></dialog>
 
 <dialog id="trainDialog" aria-labelledby="trainDialogTitle"><form novalidate>
@@ -258,10 +414,9 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 </form></dialog>
 
 <dialog id="dataDialog" aria-labelledby="dataDialogTitle">
-  <h2 id="dataDialogTitle">データ保存・復元</h2>
-  <p class="note">記録はこの端末のブラウザ内だけにあります。ときどきファイルに書き出しておくと安心です。</p>
-  <p><button type="button" class="wide primary" id="exportBtn">ファイルに書き出す</button></p>
-  <p><button type="button" class="wide" id="importBtn">ファイルから復元する</button></p>
+  <h2 id="dataDialogTitle">データ</h2>
+  <p><button type="button" class="wide primary" id="exportBtn">書き出す</button></p>
+  <p><button type="button" class="wide" id="importBtn">復元する</button></p>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
   <p class="error" role="alert"></p>
   <button type="button" class="wide" data-close>閉じる</button>
@@ -399,7 +554,7 @@ function load() {
     data = emptyData();
     // 読めないデータは消さずに別名で残す
     if (raw) try { localStorage.setItem(KEY + '-broken', raw); } catch {}
-    setTimeout(() => alert('保存データを読み込めませんでした。書き出したファイルがあれば「データ保存・復元」から戻せます。'), 0);
+    setTimeout(() => alert('保存データを読み込めませんでした。書き出したファイルがあれば右上の「データ」から戻せます。'), 0);
   }
 }
 // 変更を保存する。保存に失敗したら画面のデータも変えない
@@ -432,22 +587,60 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2500);
 }
+const ICONS = {
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+};
+function iconButton(name, label, cls, onclick) {
+  const s = svg('svg', { class: 'ic', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  s.append(svg('path', { d: ICONS[name] }));
+  const b = el('button', { type: 'button', className: 'icon ' + cls, title: label, onclick }, s);
+  b.setAttribute('aria-label', label);
+  return b;
+}
 function item(main, sub, what, onEdit, onDelete) {
   const box = el('div', { className: 'main' }, el('div', { textContent: main }));
   if (sub) box.append(el('div', { className: 'sub', textContent: sub }));
-  const ed = el('button', { type: 'button', className: 'text', textContent: '編集', onclick: onEdit });
-  const del = el('button', { type: 'button', className: 'text danger', textContent: '削除',
-    onclick: () => { if (confirm(`${what}を削除しますか？`)) { if (onDelete()) toast('削除しました'); } } });
-  ed.setAttribute('aria-label', `${what}を編集`);
-  del.setAttribute('aria-label', `${what}を削除`);
-  return el('li', {}, box, ed, del);
+  return el('li', {}, box, iconButton('edit', `${what}を編集`, '', onEdit),
+    iconButton('del', `${what}を削除`, 'danger', () => { if (confirm(`${what}を削除しますか？`)) { if (onDelete()) toast('削除しました'); } }));
 }
+// 大きな数字を書き換え、変わったときだけ弾ませる
+function setBig(node, text, unitText) {
+  const old = node.dataset.v;
+  if (old === text) return;
+  node.dataset.v = text;
+  node.textContent = text;
+  if (unitText) node.append(el('small', { textContent: unitText }));
+  const box = node.closest('.big');
+  box.classList.remove('pop');
+  if (old !== undefined) { void box.offsetWidth; box.classList.add('pop'); }
+}
+// 保存できたときの紙吹雪
+function celebrate(from, n = 26) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.min(r.top + r.height / 2, innerHeight - 120);
+  const colors = ['#00a88f', '#2f7de0', '#e8344e', '#ffd98a', '#9a45dc'];
+  for (let i = 0; i < n; i++) {
+    const b = el('i', { className: 'bit' });
+    b.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]}`;
+    document.body.append(b);
+    const a = Math.PI * (1.1 + Math.random() * .8), p = 110 + Math.random() * 170, dx = Math.cos(a) * p, dy = Math.sin(a) * p, spin = Math.random() * 720 - 360;
+    b.animate([
+      { transform: 'translate(0,0) scale(.4)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${spin}deg)`, opacity: 1, offset: .45, easing: 'ease-in' },
+      { transform: `translate(${dx * 1.25}px,${dy + 260}px) rotate(${spin * 2}deg)`, opacity: 0 },
+    ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.1,.8,.4,1)' }).finished.finally(() => b.remove());
+  }
+}
+// グラフの登場アニメーション（画面や単位を切り替えたときだけ）
+let animateCharts = true;
+function reveal(box) { box.classList.toggle('reveal', animateCharts); }
 // 新しい日付から14日分ずつ表示する
 const shown = {};
 function dayList(boxId, dates, build) {
   const box = $(boxId), limit = shown[boxId] ??= 14;
   box.replaceChildren();
-  if (!dates.length) { box.append(el('p', { className: 'note', textContent: 'まだ記録がありません。' })); return; }
+  box.closest('section').hidden = !dates.length;
   build(box, dates.slice(0, limit));
   if (dates.length > limit) box.append(el('button', { type: 'button', className: 'text wide', textContent: 'さらに表示',
     onclick: () => { shown[boxId] += 14; dayList(boxId, dates, build); } }));
@@ -478,11 +671,13 @@ function fillHealth() {
   if (!bmiManual && (touched.has('weight') || rec?.bmi == null)) autoBmi();
   healthNote();
 }
+// 開閉の状態を覚えておき、毎日全項目を記録する人は開いたままにする
+try { $('healthMore').open = localStorage.getItem('diet-app-more') === '1'; } catch {}
+$('healthMore').querySelector('summary').addEventListener('click', () => {
+  try { localStorage.setItem('diet-app-more', $('healthMore').open ? '0' : '1'); } catch {}
+});
 function healthNote() {
-  const d = hInput('date').value;
-  $('healthNote').hidden = !data.health[d] || d === editingDate;
-  $('healthFormTitle').textContent = editingDate ? `${fullDate(editingDate)}の記録を編集`
-    : d === today() ? '今日の状態を記録' : '状態を記録';
+  $('healthForm').querySelector('button.primary').textContent = data.health[hInput('date').value] ? '更新する' : '保存する';
   $('healthCancel').hidden = !editingDate;
 }
 function resetHealthForm(date = today(), editing = false) {
@@ -505,14 +700,18 @@ $('healthForm').onsubmit = e => {
   mark(hInput('date'), dateError(date), errors);
   for (const k in HEALTH) rec[k] = readNum(hInput(k), HEALTH[k], errors);
   if (!errors.length && Object.values(rec).every(v => v === null)) errors.push('少なくとも1項目を入力してください。');
-  if (showErrors(e.target, errors)) return;
+  if (showErrors(e.target, errors)) {
+    if ($('healthMore').querySelector('[aria-invalid]')) $('healthMore').open = true;
+    return;
+  }
   rec.bmiManual = bmiManual;
   const from = editingDate;
   if (from && from !== date && data.health[date]
       && !confirm(`${fullDate(date)}には別の記録があります。上書きしますか？`)) return;
   if (commit(d => { if (from) delete d.health[from]; d.health[date] = rec; })) {
     resetHealthForm();
-    toast(`${md(date)}の記録を保存しました`);
+    toast('保存しました');
+    celebrate(e.target.querySelector('button.primary'));
   }
 };
 
@@ -521,19 +720,24 @@ $('heightForm').onsubmit = e => {
   e.preventDefault();
   const errors = [], h = readNum($('height'), HEIGHT, errors, true);
   if (showErrors(e.target, errors)) return;
-  if (commit(d => { d.heightCm = h; })) { renderHeight(); autoBmi(); toast('身長を登録しました'); }
+  if (commit(d => { d.heightCm = h; })) { renderHeight(); autoBmi(); healthNote(); toast('保存しました'); }
 };
 function renderHeight() {
   $('heightView').hidden = !data.heightCm;
   $('heightForm').hidden = !!data.heightCm;
   $('heightText').textContent = data.heightCm ?? '';
+  // 登録前は一番上、登録後は一番下に置く
+  const screen = $('screen-health'), card = $('heightCard'), first = screen.firstElementChild;
+  if (data.heightCm ? screen.lastElementChild !== card : first !== card) data.heightCm ? screen.append(card) : screen.prepend(card);
 }
 
 let unit = 'day';
 document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => {
   unit = b.dataset.unit;
   document.querySelectorAll('[data-unit]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  animateCharts = true;
   renderCharts();
+  animateCharts = false;
 });
 function series(key) {
   const days = Object.keys(data.health).filter(d => data.health[d][key] !== null).sort()
@@ -545,16 +749,19 @@ function series(key) {
     if (!weeks.has(m)) weeks.set(m, []);
     weeks.get(m).push(p.v);
   }
-  return [...weeks].map(([n, vs]) => ({ n, v: Math.round(vs.reduce((a, b) => a + b) / vs.length * 10) / 10, count: vs.length }));
+  return [...weeks].map(([n, vs]) => ({ n, v: Math.round(vs.reduce((a, b) => a + b) / vs.length * 10) / 10}));
 }
 function renderCharts() {
+  $('chart-weight').closest('section').hidden = !Object.values(data.health).some(r => r.weight !== null || r.fat !== null);
   lineChart($('chart-weight'), '体重', 'kg', series('weight'));
   lineChart($('chart-fat'), '体脂肪率', '%', series('fat'));
 }
 function lineChart(box, name, unitName, pts) {
-  const title = el('h2', { textContent: `${name} (${unitName})` });
+  const title = el('h2', { textContent: name });
   box.replaceChildren(title);
-  if (!pts.length) { box.append(el('p', { className: 'note', textContent: '記録するとグラフが表示されます。' })); return; }
+  reveal(box);
+  box.hidden = !pts.length;
+  if (!pts.length) return;
   const week = unit === 'week', stepDays = week ? 7 : 1, now = toNum(today());
   const end = Math.max(week ? monday(now) : now, pts.at(-1).n);
   const start = Math.min(pts[0].n, end - 6 * stepDays);
@@ -582,7 +789,9 @@ function lineChart(box, name, unitName, pts) {
   for (let n = end; n >= start; n -= gap * stepDays)
     g.append(svg('text', { x: X(n), y: H - 8, 'text-anchor': 'middle' }, md(fromNum(n)) + (week ? '〜' : '')));
   const cross = svg('line', { y1: top, y2: H - bottom, stroke: 'var(--ink2)' });
-  g.append(cross, svg('polyline', { points: pts.map(p => `${X(p.n)},${Y(p.v)}`).join(' '),
+  const base = H - bottom;
+  g.append(cross, svg('polygon', { points: `${X(pts[0].n)},${base} ${pts.map(p => `${X(p.n)},${Y(p.v)}`).join(' ')} ${X(pts.at(-1).n)},${base}`,
+    fill: 'var(--series)', opacity: .1 }), svg('polyline', { points: pts.map(p => `${X(p.n)},${Y(p.v)}`).join(' '),
     fill: 'none', stroke: 'var(--series)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
   const dots = pts.map(p => svg('circle', { cx: X(p.n), cy: Y(p.v), r: 4, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2 }));
   g.append(...dots);
@@ -596,7 +805,7 @@ function lineChart(box, name, unitName, pts) {
     dots[i].setAttribute('r', 6);
     cross.setAttribute('x1', X(p.n)); cross.setAttribute('x2', X(p.n));
     value.textContent = `${p.v}${unitName}`;
-    when.textContent = week ? `${md(fromNum(p.n))}〜${md(fromNum(p.n + 6))}の平均（${p.count}日分）`
+    when.textContent = week ? `${md(fromNum(p.n))}〜${md(fromNum(p.n + 6))}`
       : `${fromNum(p.n).slice(0, 4)}/${md(fromNum(p.n))}（${youbi(fromNum(p.n))}）`;
     g.setAttribute('aria-label', `${name}の折れ線グラフ。${when.textContent} ${value.textContent}`);
   };
@@ -620,7 +829,17 @@ function lineChart(box, name, unitName, pts) {
   box.append(readout, el('div', { className: 'plot' }, axis, scroll));
   scroll.scrollLeft = W;
 }
+function renderHero() {
+  const days = Object.keys(data.health).filter(d => data.health[d].weight !== null).sort();
+  const d = days.at(-1), prev = days.at(-2);
+  $('heroLabel').textContent = d ? `${d === today() ? '今日' : md(d)}` : '';
+  setBig($('heroWeight'), d ? String(data.health[d].weight) : '--', 'kg');
+  $('heroWeight').classList.toggle('long', !!d && String(data.health[d].weight).length > 4);
+  const diff = prev ? Math.round((data.health[d].weight - data.health[prev].weight) * 100) / 100 : 0;
+  $('heroDiff').textContent = !prev ? '' : diff ? `${diff > 0 ? '+' : '−'}${Math.abs(diff)}kg` : '±0kg';
+}
 function renderHealth() {
+  renderHero();
   renderHeight();
   renderCharts();
   dayList('healthList', Object.keys(data.health).sort().reverse(), (box, dates) => {
@@ -650,10 +869,33 @@ function setKind(k) {
   $('t-amountLabel').textContent = k === 'core' ? '秒数' : '回数';
   document.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === k));
   clearErrors($('trainForm'));
+  renderRecent();
   renderTimer();
 }
 document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => setKind(b.dataset.kind));
 
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+  const input = $(b.dataset.step), amount = b.dataset.step === 't-amount', rule = amount ? amountRule(kind) : SETS;
+  const by = amount && kind === 'core' ? 5 : 1, d = Number(b.dataset.d);
+  const v = readNumQuiet(input, rule) ?? 0;
+  // 秒数は5の倍数にそろえる
+  const next = d > 0 ? Math.floor(v / by) * by + by : Math.ceil(v / by) * by - by;
+  input.value = Math.min(rule.max, Math.max(rule.min, next));
+  input.dispatchEvent(new Event('input'));
+});
+// 前に記録した種目をタップすると、同じ内容が入る
+function renderRecent() {
+  const seen = new Map();
+  for (const w of [...data.workouts].map((w, i) => ({ w, i })).sort((a, b) => b.w.date.localeCompare(a.w.date) || b.i - a.i).map(x => x.w))
+    if (w.kind === kind && !seen.has(w.title) && seen.size < 6) seen.set(w.title, w);
+  $('recent').hidden = !seen.size;
+  $('recent').replaceChildren(...[...seen.values()].map(w => el('button', { type: 'button', textContent: w.title, onclick: () => {
+    $('t-title').value = w.title;
+    if (kind === 'strength' || tm.state === 'idle') { $('t-amount').value = w.amount; $('t-sets').value = w.sets; }
+    clearErrors($('trainForm'));
+    renderTimer();
+  } })));
+}
 function readTraining(prefix, k, errors) {
   const title = $(prefix + '-title').value.trim();
   mark($(prefix + '-title'), title ? '' : 'タイトルを入力してください。', errors);
@@ -669,7 +911,8 @@ $('trainForm').onsubmit = e => {
   if (commit(d => { d.workouts.push({ id: newId(), date: today(), ...rec }); })) {
     $('t-title').value = '';
     if (kind === 'strength') { $('t-amount').value = ''; $('t-sets').value = ''; } else resetTimer();
-    toast('記録しました');
+    toast('保存しました');
+    celebrate($('t-save'));
   }
 };
 
@@ -724,6 +967,7 @@ function onTick() {
     stopTick();
     tm.state = tm.set >= tm.sets ? 'done' : 'between';
     beep(tm.state === 'done' ? 3 : 2, tm.state === 'done');
+    if (tab === 'training' && kind === 'core') celebrate($('tm-num'), tm.state === 'done' ? 60 : 16);
   }
   renderTimer();
 }
@@ -735,6 +979,8 @@ $('tm-main').onclick = () => {
     if (showErrors($('trainForm'), errors)) return;
     Object.assign(tm, { sec, sets, set: 1, left: sec * 1000 });
     runTimer();
+    document.activeElement?.blur();
+    $('screen-training').scrollIntoView({ block: 'start', behavior: 'smooth' });
   } else if (tm.state === 'running') {
     onTick();
     if (tm.state === 'running') { stopTick(); tm.state = 'paused'; renderTimer(); }
@@ -749,6 +995,8 @@ const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = 
 function renderTimer() {
   const core = kind === 'core', s = tm.state, idle = s === 'idle';
   $('timer').hidden = !core;
+  $('trainForm').dataset.tm = core ? s : '';
+  put('t-save', !core || s === 'done' ? '記録する' : '記録だけする');
   // 計測中は設定を固定し、終わった内容をそのまま記録できるようにする
   $('t-amount').readOnly = $('t-sets').readOnly = core && !idle;
   $('t-save').disabled = core && !['idle', 'done'].includes(s);
@@ -757,10 +1005,16 @@ function renderTimer() {
   const sec = idle ? readNumQuiet($('t-amount'), SECS) ?? 0 : Math.ceil(tm.left / 1000);
   const sets = idle ? readNumQuiet($('t-sets'), SETS) ?? 0 : tm.sets;
   put('tm-sec', String(sec));
+  $('tm-num').classList.toggle('long', sec > 999);
+  $('tm-box').classList.toggle('done', s === 'done');
+  // 終了時は輪を満タンに戻して達成を示す
+  const ratio = idle || s === 'done' || s === 'between' ? 1 : tm.left / (tm.sec * 1000);
+  $('tm-bar').setAttribute('stroke-dasharray', `${ratio * 100} 200`);
+  $('tm-bar').style.visibility = ratio > 0 ? '' : 'hidden';
   put('tm-set', `${idle ? 1 : tm.set} / ${sets} セット目`);
   put('tm-status', { idle: '', running: '計測中', paused: '一時停止中', between: `${tm.set}セット目が終わりました`,
     done: '全セット終了！下の「記録する」で保存できます' }[s]);
-  put('tm-main', { idle: '開始', running: '一時停止', paused: '再開', between: '次のセットを開始', done: '終了' }[s]);
+  put('tm-main', { idle: 'タイマー開始', running: '一時停止', paused: '再開', between: '次のセットを開始', done: '終了' }[s]);
   $('tm-main').disabled = s === 'done';
   $('tm-main').classList.toggle('primary', s !== 'done');
   $('tm-reset').disabled = idle;
@@ -768,6 +1022,9 @@ function renderTimer() {
 
 let editingTrain = null;
 function renderTraining() {
+  renderRecent();
+  const n = data.workouts.filter(w => w.date === today()).length;
+  setBig($('heroTrain'), String(n));
   renderTimer();
   dayList('trainList', uniqueDays(data.workouts), (box, dates) => {
     for (const d of dates) {
@@ -793,7 +1050,7 @@ $('trainDialog').querySelector('form').onsubmit = e => {
   const rec = readTraining('e', editingTrain.kind, errors);
   if (showErrors(e.target, errors)) return;
   if (commit(d => { d.workouts = d.workouts.map(w => w.id === editingTrain.id ? { id: w.id, date, ...rec } : w); })) {
-    $('trainDialog').close(); toast('変更を保存しました');
+    $('trainDialog').close(); toast('保存しました');
   }
 };
 
@@ -802,19 +1059,25 @@ let editingMeal = null;
 $('eat').onclick = () => {
   const now = new Date(), time = timeStr(now);
   if (!commit(d => { d.meals.push({ id: newId(), date: dateStr(now), time }); })) return;
-  toast(`${time} に食べたことを記録しました`);
+  celebrate($('eat'));
   $('eat').disabled = true;                       // 二度押し防止
   setTimeout(() => { $('eat').disabled = false; }, 800);
 };
 function openMeal(meal) {
   editingMeal = meal;
   const now = new Date();
-  $('mealDialogTitle').textContent = meal ? '食事の日時を修正' : '日時を指定して追加';
+  $('m-delete').hidden = !meal;
+  $('mealDialogTitle').textContent = meal ? '食事の日時を修正' : 'あとから追加';
   $('m-date').value = meal?.date ?? dateStr(now);
   $('m-time').value = meal?.time ?? timeStr(now);
   clearErrors($('mealDialog'));
   $('mealDialog').showModal();
 }
+$('m-delete').onclick = () => {
+  const m = editingMeal;
+  if (!confirm(`${md(m.date)} ${m.time}の食事を削除しますか？`)) return;
+  if (commit(d => { d.meals = d.meals.filter(x => x.id !== m.id); })) { $('mealDialog').close(); toast('削除しました'); }
+};
 $('mealAdd').onclick = () => openMeal(null);
 $('mealDialog').querySelector('form').onsubmit = e => {
   e.preventDefault();
@@ -824,22 +1087,29 @@ $('mealDialog').querySelector('form').onsubmit = e => {
     if (editingMeal) d.meals = d.meals.map(m => m.id === editingMeal.id ? { id: m.id, date, time } : m);
     else d.meals.push({ id: newId(), date, time });
   });
-  if (ok) { $('mealDialog').close(); toast(editingMeal ? '変更を保存しました' : '追加しました'); }
+  if (ok) { $('mealDialog').close(); toast('保存しました'); }
 };
 const mealsOn = d => data.meals.filter(m => m.date === d).sort((a, b) => a.time.localeCompare(b.time));
 function mealItems(d) {
   const ul = el('ul', { className: 'list' });
-  mealsOn(d).forEach((m, i) => ul.append(item(m.time, `${i + 1}回目`, `${md(d)} ${m.time}の食事`,
+  mealsOn(d).forEach(m => ul.append(item(m.time, '', `${md(d)} ${m.time}の食事`,
     () => openMeal(m), () => commit(x => { x.meals = x.meals.filter(y => y.id !== m.id); }))));
   return ul;
 }
 function renderMeal() {
   const t = today(), n = mealsOn(t).length;
-  $('mealCount').textContent = n;
-  $('mealToday').replaceChildren(n ? mealItems(t) : el('p', { className: 'note', textContent: 'まだ記録がありません。' }));
+  setBig($('mealCount'), String(n));
+  $('mealToday').replaceChildren(mealItems(t));
   mealChart();
   dayList('mealList', uniqueDays(data.meals).filter(d => d !== t), (box, dates) => {
-    for (const d of dates) box.append(el('h3', { textContent: `${fullDate(d)}　${mealsOn(d).length}回` }), mealItems(d));
+    for (const d of dates) {
+      const times = mealsOn(d).map(m => {
+        const b = el('button', { type: 'button', textContent: m.time, onclick: () => openMeal(m) });
+        b.setAttribute('aria-label', `${md(d)} ${m.time}の食事を修正`);
+        return b;
+      });
+      box.append(el('h3', { textContent: `${fullDate(d)}　${times.length}回` }), el('div', { className: 'times' }, ...times));
+    }
   });
 }
 function mealChart() {
@@ -867,7 +1137,7 @@ function mealChart() {
       svg('text', { x, y: H - 5, 'text-anchor': 'middle' }, i === 6 ? '今日' : youbi(d)));
     for (const m of list) {
       const [h, mi] = m.time.split(':').map(Number);
-      col.append(svg('circle', { cx: x, cy: Y(h * 60 + mi), r: 6, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+      col.append(svg('circle', { cx: x, cy: Y(h * 60 + mi), r: 7, class: 'meal', style: `animation-delay:${i * 60}ms`, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2 }));
     }
     col.append(svg('rect', { x: left + colW * i, y: 0, width: colW, height: H, fill: 'transparent' }));  // 触れる範囲を広げる
     for (const ev of ['pointerenter', 'click', 'focus']) col.addEventListener(ev, () => select(i));
@@ -876,6 +1146,7 @@ function mealChart() {
     g.append(col);
   }
   box.replaceChildren(el('div', { className: 'readout' }, value, when), g);
+  reveal(box);
   select(6);
 }
 
@@ -892,7 +1163,7 @@ $('exportBtn').onclick = async () => {
   const url = URL.createObjectURL(file), a = el('a', { href: url, download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  toast('ファイルに書き出しました');
+  toast('書き出しました');
 };
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = async e => {
@@ -913,12 +1184,20 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 /* ---------- 全体 ---------- */
 let tab = 'health';
 const TABS = { health: ['健康', renderHealth], training: ['筋トレ', renderTraining], meal: ['食事', renderMeal] };
-function render() { TABS[tab][1](); }
+function render() { TABS[tab][1](); animateCharts = false; }
+function applyTheme() {
+  document.body.dataset.theme = tab;
+  document.querySelectorAll('[data-hero]').forEach(h => { h.hidden = h.dataset.hero !== tab; });
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--hero').trim();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   for (const t in TABS) $('screen-' + t).hidden = t !== tab;
   document.querySelectorAll('[data-tab]').forEach(x => x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   $('screenTitle').textContent = TABS[tab][0];
+  applyTheme();
+  animateCharts = true;
   render();
   scrollTo(0, 0);
 });
@@ -939,7 +1218,9 @@ document.addEventListener('visibilitychange', () => {
 let lastW = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
 
+document.addEventListener('focusin', e => { if (e.target.matches('input[inputmode]')) e.target.select(); });
 load();
+applyTheme();
 resetHealthForm();
 render();
 navigator.storage?.persist?.().catch(() => {});
