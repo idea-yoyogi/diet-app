@@ -184,6 +184,15 @@ input[type=date], input[type=time] { -webkit-appearance: none; appearance: none;
 .times { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
 .times button { min-height: 44px; padding: 6px 16px; font-variant-numeric: tabular-nums; }
 
+/* 食費 */
+.month { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; font-size: 18px; }
+.month button { width: 48px; padding: 0; font-size: 26px; line-height: 1; }
+.yen { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+.yen input { flex: 1; margin: 0; min-height: 68px; font-size: 32px; font-weight: 800; text-align: right; }
+.diff { font-size: 18px; font-weight: 700; text-align: right; margin: 10px 0 14px; }
+.diff:empty { margin: 14px 0 0; }
+#foodList:not(:empty) { margin-top: 14px; }
+
 /* 一覧 */
 ul.list { list-style: none; margin: 0; padding: 0; }
 ul.list li { display: flex; align-items: center; border-top: 1px solid var(--grid); padding: 10px 0; }
@@ -364,6 +373,21 @@ dialog::backdrop { background: rgba(10,18,15,.55); }
     </section>
     <section class="card"><h2>7日間</h2><div class="chart" id="chart-meal"></div></section>
     <section class="card"><h2>これまで</h2><div id="mealList"></div></section>
+    <section class="card">
+      <h2>食費</h2>
+      <form id="foodForm" novalidate>
+        <div class="month">
+          <button type="button" id="f-prev" aria-label="前の月">‹</button>
+          <b id="f-month" aria-live="polite"></b>
+          <button type="button" id="f-next" aria-label="次の月">›</button>
+        </div>
+        <div class="yen"><input id="f-amount" inputmode="numeric" autocomplete="off" aria-label="食費（円）"><span>円</span></div>
+        <div class="diff" id="f-diff"></div>
+        <p class="error" role="alert"></p>
+        <button class="wide primary">保存する</button>
+      </form>
+      <div id="foodList"></div>
+    </section>
   </div>
 </main>
 
@@ -440,6 +464,7 @@ const OLD_HEALTH = {
 const REPS = { name: '回数', min: 1, max: 10000, int: true };
 const SECS = { name: '秒数', min: 1, max: 3600, int: true };
 const SETS = { name: 'セット数', min: 1, max: 100, int: true };
+const FOOD = { name: '食費', min: 0, max: 9999999, int: true };
 const DIST = { name: '距離', min: 0.01, max: 300 };
 const amountRule = kind => ({ strength: REPS, core: SECS, run: DIST })[kind];
 const amountText = w => w.kind === 'run' ? `${w.amount}km` : `${w.amount}${w.kind === 'core' ? '秒' : '回'} × ${w.sets}セット`;
@@ -492,7 +517,7 @@ function clearErrors(root) {
 }
 
 /* ---------- 保存 ---------- */
-const emptyData = () => ({ app: 'diet-app', version: 1, health: {}, workouts: [], meals: [] });
+const emptyData = () => ({ app: 'diet-app', version: 1, health: {}, workouts: [], meals: [], food: {} });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 // 読み込んだデータを検査し、必要な項目だけを取り出す。不正なら例外
@@ -526,6 +551,13 @@ function parseData(text) {
   for (const m of src.meals) {
     if (!isObj(m) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time)) throw new Error('食事の記録が壊れています。');
     out.meals.push({ id: newId(), date: okDate(m.date), time: m.time });
+  }
+  // 食費は「年-月」ごとに1件。食費がなかった頃のデータも読める
+  if (src.food != null && !isObj(src.food)) throw new Error('食費の記録が壊れています。');
+  for (const [month, yen] of Object.entries(src.food ?? {})) {
+    okDate(month + '-01');
+    check(numError(yen, FOOD));
+    out.food[month] = yen;
   }
   return out;
 }
@@ -1058,6 +1090,7 @@ function renderMeal() {
   setBig($('mealCount'), String(n));
   $('mealToday').replaceChildren(mealItems(t));
   mealChart();
+  renderFood();
   dayList('mealList', uniqueDays(data.meals).filter(d => d !== t), (box, dates) => {
     for (const d of dates) {
       const times = mealsOn(d).map(m => {
@@ -1069,6 +1102,53 @@ function renderMeal() {
     }
   });
 }
+/* 食費 */
+const thisMonth = () => today().slice(0, 7);
+const addMonth = (m, n) => { const [y, mo] = m.split('-').map(Number), t = y * 12 + mo - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
+const monthName = m => `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`;
+const yenText = n => n.toLocaleString('ja-JP');
+let foodMonth = thisMonth(), foodTouched = false;
+// 前に記録した月との差
+function foodDiff(m) {
+  const prev = Object.keys(data.food).filter(x => x < m).sort().at(-1);
+  if (!prev || data.food[m] === undefined) return '';
+  const d = data.food[m] - data.food[prev], name = prev.slice(0, 4) === m.slice(0, 4) || prev === addMonth(m, -1) ? `${Number(prev.slice(5))}月` : monthName(prev);
+  return `${name}より ${d > 0 ? '+' : d < 0 ? '−' : '±'}${yenText(Math.abs(d))}円`;
+}
+function setFoodMonth(m) {
+  foodMonth = m;
+  foodTouched = false;
+  clearErrors($('foodForm'));
+  renderFood();
+}
+function renderFood() {
+  const saved = data.food[foodMonth];
+  $('f-month').textContent = monthName(foodMonth);
+  $('f-next').disabled = foodMonth >= thisMonth();
+  $('f-prev').disabled = foodMonth <= '2000-01';
+  if (!foodTouched) $('f-amount').value = saved === undefined ? '' : yenText(saved);   // 入力途中の金額は消さない
+  $('f-diff').textContent = foodDiff(foodMonth);
+  $('foodForm').querySelector('button.primary').textContent = saved === undefined ? '保存する' : '更新する';
+  const months = Object.keys(data.food).sort().reverse(), ul = el('ul', { className: 'list' });
+  for (const m of months) ul.append(item(monthName(m), [`${yenText(data.food[m])}円`, foodDiff(m)].filter(Boolean).join('　'), `${monthName(m)}の食費`,
+    () => { setFoodMonth(m); $('foodForm').scrollIntoView({ block: 'center' }); $('f-amount').focus({ preventScroll: true }); },
+    () => { if (m === foodMonth) foodTouched = false; return commit(x => { delete x.food[m]; }); }));
+  $('foodList').replaceChildren(...(months.length ? [ul] : []));
+}
+$('f-prev').onclick = () => setFoodMonth(addMonth(foodMonth, -1));
+$('f-next').onclick = () => setFoodMonth(addMonth(foodMonth, 1));
+$('f-amount').addEventListener('input', () => { foodTouched = true; });
+$('foodForm').onsubmit = e => {
+  e.preventDefault();
+  const input = $('f-amount'), errors = [];
+  input.value = input.value.normalize('NFKC').replace(/[,、¥\\円\s]/g, '');   // 「32,000円」のような入力も受け付ける
+  const yen = readNum(input, FOOD, errors, true);
+  if (showErrors(e.target, errors)) return;
+  foodTouched = false;
+  if (commit(d => { d.food[foodMonth] = yen; })) { toast('保存しました'); celebrate(e.target.querySelector('button.primary')); }
+  else foodTouched = true;
+};
+
 function mealChart() {
   const box = $('chart-meal'), W = box.clientWidth, H = 340, left = 40, top = 30, bottom = 40;
   const end = toNum(today()), colW = (W - left) / 7;
@@ -1133,7 +1213,8 @@ $('importFile').onchange = async e => {
     return;
   } finally { e.target.value = ''; }
   showErrors($('dataDialog'), []);
-  if (!confirm(`健康${Object.keys(next.health).length}件、筋トレ${next.workouts.length}件、食事${next.meals.length}件を復元します。\n今ある記録はすべて置き換わります。よろしいですか？`)) return;
+  if (!confirm(`健康${Object.keys(next.health).length}件、筋トレ${next.workouts.length}件、食事${next.meals.length}件、食費${Object.keys(next.food).length}か月分を復元します。\n今ある記録はすべて置き換わります。よろしいですか？`)) return;
+  foodTouched = false;
   if (commit(d => { Object.assign(d, next); })) { $('dataDialog').close(); resetHealthForm(); toast('復元しました'); }
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
@@ -1165,6 +1246,7 @@ function checkDay() {
   const old = day;
   day = today();
   if (!editingDate && !touched.size && hInput('date').value === old) resetHealthForm();
+  if (!foodTouched && foodMonth === old.slice(0, 7)) foodMonth = thisMonth();
   render();
 }
 setInterval(checkDay, 30000);
